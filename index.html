@@ -1,0 +1,681 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayFinder | Find Your Perfect Stay</title>
+<style>
+:root {
+  --red:#ff385c;
+  --dark:#222;
+  --gray:#717171;
+  --border:#e8e8e8;
+  --bg:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--dark);
+  background:#fff;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:82px;
+  padding:0 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  background:white;
+  z-index:10;
+}
+.logo{
+  font-size:27px;
+  font-weight:800;
+  color:var(--red);
+  text-decoration:none;
+}
+.searchbar{
+  display:flex;
+  align-items:center;
+  border:1px solid #ddd;
+  border-radius:40px;
+  padding:7px 10px;
+  box-shadow:0 2px 7px #00000012;
+}
+.searchbar input{
+  width:115px;
+  border:0;
+  outline:0;
+  padding:10px;
+  min-width:0;
+}
+.searchbar input:not(:first-child){
+  border-left:1px solid #ddd;
+}
+.searchbar button{
+  background:var(--red);
+  color:white;
+  border:0;
+  border-radius:50%;
+  width:39px;
+  height:39px;
+  font-size:19px;
+}
+.host{
+  font-weight:bold;
+  font-size:14px;
+}
+.categories{
+  display:flex;
+  gap:35px;
+  overflow-x:auto;
+  padding:23px 5%;
+  border-bottom:1px solid var(--border);
+}
+.category{
+  flex-shrink:0;
+  border:0;
+  background:white;
+  color:#777;
+  padding:5px 0 12px;
+  border-bottom:2px solid transparent;
+  font-weight:600;
+}
+.category.active,.category:hover{
+  color:#222;
+  border-bottom-color:#222;
+}
+.container{padding:28px 5% 60px}
+.results{
+  color:var(--gray);
+  margin-bottom:20px;
+  font-size:14px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:28px 18px;
+}
+.property{min-width:0;cursor:pointer}
+.image-wrap{
+  position:relative;
+  overflow:hidden;
+  border-radius:13px;
+  aspect-ratio:1/0.94;
+  background:#eee;
+}
+.property img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .3s;
+}
+.property:hover img{transform:scale(1.04)}
+.favorite{
+  position:absolute;
+  right:13px;
+  top:13px;
+  background:#ffffffdd;
+  border:0;
+  border-radius:50%;
+  width:37px;
+  height:37px;
+  font-size:21px;
+  color:#333;
+}
+.favorite.selected{color:var(--red)}
+.badge{
+  position:absolute;
+  left:12px;
+  top:12px;
+  background:white;
+  padding:7px 11px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+.info{padding-top:12px;line-height:1.6}
+.info-top{display:flex;justify-content:space-between;gap:5px}
+.info-top strong{font-size:14px}
+.rating{font-size:14px;white-space:nowrap}
+.sub{color:var(--gray);font-size:14px}
+.price{margin-top:7px;font-size:14px}
+.price strong{text-decoration:underline}
+.filters{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+.filter-btn{
+  border:1px solid #ddd;
+  background:white;
+  padding:11px 17px;
+  border-radius:10px;
+  font-weight:bold;
+}
+.no-results{
+  text-align:center;
+  padding:70px 15px;
+  color:#777;
+  grid-column:1/-1;
+}
+footer{
+  background:#f7f7f7;
+  padding:30px 5%;
+  color:#666;
+  font-size:14px;
+  border-top:1px solid var(--border);
+}
+.modal-bg{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:30;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:white;
+  border-radius:18px;
+  width:min(650px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  padding:25px;
+  position:relative;
+}
+.close{
+  border:0;
+  background:#eee;
+  border-radius:50%;
+  width:35px;
+  height:35px;
+  font-size:20px;
+  position:absolute;
+  right:15px;
+  top:15px;
+}
+.modal img{
+  width:100%;
+  max-height:270px;
+  object-fit:cover;
+  border-radius:12px;
+  margin-top:20px;
+}
+.modal h2{margin-bottom:5px}
+.modal p{color:#666;line-height:1.6}
+.modal label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:13px 0 5px;
+}
+.modal input,.modal select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  background:white;
+}
+.primary{
+  width:100%;
+  background:linear-gradient(90deg,#e61e4d,#ff385c);
+  border:0;
+  color:white;
+  padding:15px;
+  font-weight:bold;
+  border-radius:9px;
+  margin-top:18px;
+}
+.primary:hover{opacity:.9}
+.filter-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.filter-row input{width:100%}
+.toast{
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#222;
+  color:white;
+  padding:13px 22px;
+  border-radius:30px;
+  display:none;
+  z-index:50;
+  font-size:14px;
+}
+@media(max-width:1000px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  header{height:auto;min-height:75px;flex-wrap:wrap;gap:12px;padding:15px 5%}
+  .searchbar{order:3;width:100%;justify-content:space-between}
+  .searchbar input{width:24%;font-size:12px;padding:8px 3px}
+  .host{font-size:12px}
+  .categories{gap:24px;padding:17px 5%}
+  .container{padding-top:20px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr}
+  .image-wrap{aspect-ratio:1.2}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#" onclick="resetSearch()">♥ StayFinder</a>
+
+  <div class="searchbar">
+    <input id="destination" placeholder="Where to?" aria-label="Destination">
+    <input id="checkin" type="date" aria-label="Check-in">
+    <input id="checkout" type="date" aria-label="Check-out">
+    <input id="guests" type="number" min="1" max="16"
+      value="1" aria-label="Guests" style="width:65px">
+    <button onclick="searchProperties()" aria-label="Search">⌕</button>
+  </div>
+
+  <div class="host">Find your next adventure ✦</div>
+</header>
+
+<nav class="categories" id="categories">
+  <button class="category active" data-cat="All">🏠 All stays</button>
+  <button class="category" data-cat="Beach">🏖️ Beach</button>
+  <button class="category" data-cat="Luxury">💎 Luxury</button>
+  <button class="category" data-cat="Mountain">⛰️ Mountain</button>
+  <button class="category" data-cat="City">🏙️ City</button>
+  <button class="category" data-cat="Nature">🌳 Nature</button>
+  <button class="category" data-cat="Favorites">❤️ Favorites</button>
+</nav>
+
+<main class="container">
+  <div class="filters">
+    <div class="results" id="results">Discover amazing places to stay</div>
+    <button class="filter-btn" onclick="openFilters()">☷ Filters</button>
+  </div>
+  <div class="grid" id="propertyGrid"></div>
+</main>
+
+<footer>
+  <strong>StayFinder</strong> — Discover places. Create memories.
+  <br><br>
+  This is an independent demonstration project, not affiliated with Airbnb.
+  <br><br>
+  © 2026 StayFinder. All rights reserved.
+</footer>
+
+<div class="modal-bg" id="detailsModal" onclick="outsideClose(event,'detailsModal')">
+  <div class="modal">
+    <button class="close" onclick="closeModal('detailsModal')">×</button>
+    <div id="detailsContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="filterModal" onclick="outsideClose(event,'filterModal')">
+  <div class="modal">
+    <button class="close" onclick="closeModal('filterModal')">×</button>
+    <h2>Filter properties</h2>
+    <label>Maximum nightly price ($)</label>
+    <input id="maxPrice" type="number" min="1" placeholder="No limit">
+    <label>Minimum rating</label>
+    <select id="minRating">
+      <option value="0">Any rating</option>
+      <option value="4.5">4.5+</option>
+      <option value="4.8">4.8+</option>
+      <option value="4.9">4.9+</option>
+    </select>
+    <button class="primary" onclick="applyFilters()">Show results</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="bookingModal" onclick="outsideClose(event,'bookingModal')">
+  <div class="modal">
+    <button class="close" onclick="closeModal('bookingModal')">×</button>
+    <div id="bookingContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const properties = [
+ {
+ id:1,name:"Luxury Beachfront Villa",location:"Karachi, Pakistan",
+ category:"Beach",price:120,rating:4.95,
+ image:"https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=900",
+ description:"Enjoy a beautiful coastal escape in this stylish villa with amazing sea views.",
+ badge:"Guest favorite"
+ },
+ {
+ id:2,name:"Modern City Apartment",location:"Dubai, UAE",
+ category:"City",price:95,rating:4.88,
+ image:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900",
+ description:"A modern apartment close to shopping, restaurants and popular city attractions.",
+ badge:"Popular"
+ },
+ {
+ id:3,name:"Mountain View Cabin",location:"Swiss Alps, Switzerland",
+ category:"Mountain",price:150,rating:4.99,
+ image:"https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=900",
+ description:"A cozy mountain escape with beautiful scenery and peaceful surroundings.",
+ badge:"Rare find"
+ },
+ {
+ id:4,name:"Tropical Paradise House",location:"Bali, Indonesia",
+ category:"Nature",price:110,rating:4.91,
+ image:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=900",
+ description:"Relax in a tropical home surrounded by beautiful greenery and nature.",
+ badge:"Guest favorite"
+ },
+ {
+ id:5,name:"Elegant Luxury Suite",location:"Paris, France",
+ category:"Luxury",price:200,rating:4.97,
+ image:"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900",
+ description:"An elegant luxury suite for a memorable visit to the City of Light.",
+ badge:"Luxury"
+ },
+ {
+ id:6,name:"Ocean View Escape",location:"Maldives",
+ category:"Beach",price:180,rating:4.93,
+ image:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900",
+ description:"Enjoy clear blue water and a relaxing holiday in this island retreat.",
+ badge:"Guest favorite"
+ },
+ {
+ id:7,name:"Minimalist Urban Loft",location:"London, UK",
+ category:"City",price:130,rating:4.86,
+ image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900",
+ description:"A bright and comfortable loft with a modern interior and city access.",
+ badge:"Popular"
+ },
+ {
+ id:8,name:"Forest Wooden Cottage",location:"Canada",
+ category:"Nature",price:85,rating:4.89,
+ image:"https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=900",
+ description:"Disconnect from busy life in a peaceful cottage surrounded by trees.",
+ badge:"Rare find"
+ },
+ {
+ id:9,name:"Desert Luxury Retreat",location:"Dubai, UAE",
+ category:"Luxury",price:250,rating:4.98,
+ image:"https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=900",
+ description:"A special retreat with beautiful architecture and a peaceful atmosphere.",
+ badge:"Luxury"
+ },
+ {
+ id:10,name:"Coastal Holiday Home",location:"Lisbon, Portugal",
+ category:"Beach",price:105,rating:4.87,
+ image:"https://images.unsplash.com/photo-1494526585095-c41746248156?w=900",
+ description:"A lovely holiday home close to the coast and local attractions.",
+ badge:"Popular"
+ },
+ {
+ id:11,name:"Alpine Luxury Lodge",location:"Austria",
+ category:"Mountain",price:175,rating:4.96,
+ image:"https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=900",
+ description:"A beautiful lodge offering comfort and mountain scenery.",
+ badge:"Guest favorite"
+ },
+ {
+ id:12,name:"Green Garden Villa",location:"Bali, Indonesia",
+ category:"Nature",price:90,rating:4.90,
+ image:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=900",
+ description:"A peaceful villa with a garden and a relaxing atmosphere.",
+ badge:"Popular"
+ }
+];
+
+let activeCategory="All";
+let favorites=JSON.parse(localStorage.getItem("stayfinderFavorites")||"[]");
+let selectedProperty=null;
+let maximumPrice=Infinity;
+let minimumRating=0;
+
+function toast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;
+ t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",2500);
+}
+
+function getVisibleProperties(){
+ const destination=document.getElementById("destination").value.trim().toLowerCase();
+ return properties.filter(p=>{
+  const categoryMatch=activeCategory==="All" ||
+   (activeCategory==="Favorites"?favorites.includes(p.id):p.category===activeCategory);
+  const locationMatch=!destination ||
+   p.location.toLowerCase().includes(destination) ||
+   p.name.toLowerCase().includes(destination);
+  return categoryMatch && locationMatch &&
+   p.price<=maximumPrice && p.rating>=minimumRating;
+ });
+}
+
+function renderProperties(){
+ const grid=document.getElementById("propertyGrid");
+ const list=getVisibleProperties();
+
+ document.getElementById("results").textContent=
+  list.length+" amazing places to stay";
+
+ if(!list.length){
+  grid.innerHTML='<div class="no-results"><h2>No stays found</h2><p>Try another destination or change your filters.</p><button class="filter-btn" onclick="resetSearch()">Clear search</button></div>';
+  return;
+ }
+
+ grid.innerHTML=list.map(p=>`
+ <article class="property" onclick="showDetails(${p.id})">
+  <div class="image-wrap">
+   <img src="${p.image}" alt="${p.name}" loading="lazy"
+    onerror="this.src='https://placehold.co/600x500?text=StayFinder'">
+   <span class="badge">${p.badge}</span>
+   <button class="favorite ${favorites.includes(p.id)?"selected":""}"
+    onclick="toggleFavorite(event,${p.id})"
+    aria-label="Add to favorites">
+    ${favorites.includes(p.id)?"♥":"♡"}
+   </button>
+  </div>
+  <div class="info">
+   <div class="info-top">
+    <strong>${p.location}</strong>
+    <span class="rating">★ ${p.rating}</span>
+   </div>
+   <div class="sub">${p.name}</div>
+   <div class="sub">Available for booking</div>
+   <div class="price"><strong>$${p.price}</strong> night</div>
+  </div>
+ </article>`).join("");
+}
+
+function toggleFavorite(event,id){
+ event.stopPropagation();
+ favorites=favorites.includes(id)?
+  favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("stayfinderFavorites",JSON.stringify(favorites));
+ renderProperties();
+ toast(favorites.includes(id)?"Added to favorites":"Removed from favorites");
+}
+
+function setCategory(category){
+ activeCategory=category;
+ document.querySelectorAll(".category").forEach(b=>{
+  b.classList.toggle("active",b.dataset.cat===category);
+ });
+ renderProperties();
+}
+
+document.getElementById("categories").addEventListener("click",e=>{
+ const button=e.target.closest(".category");
+ if(button)setCategory(button.dataset.cat);
+});
+
+function searchProperties(){
+ const start=document.getElementById("checkin").value;
+ const end=document.getElementById("checkout").value;
+ const guests=Number(document.getElementById("guests").value);
+
+ if(guests<1 || guests>16){
+  toast("Please choose between 1 and 16 guests.");
+  return;
+ }
+ if(start && end && end<=start){
+  toast("Check-out must be after check-in.");
+  return;
+ }
+ activeCategory="All";
+ document.querySelectorAll(".category").forEach(b=>{
+  b.classList.toggle("active",b.dataset.cat==="All");
+ });
+ renderProperties();
+}
+
+function resetSearch(){
+ document.getElementById("destination").value="";
+ document.getElementById("checkin").value="";
+ document.getElementById("checkout").value="";
+ document.getElementById("guests").value=1;
+ maximumPrice=Infinity;
+ minimumRating=0;
+ activeCategory="All";
+ document.querySelectorAll(".category").forEach(b=>{
+  b.classList.toggle("active",b.dataset.cat==="All");
+ });
+ renderProperties();
+}
+
+function showDetails(id){
+ const p=properties.find(x=>x.id===id);
+ selectedProperty=p;
+ document.getElementById("detailsContent").innerHTML=`
+  <img src="${p.image}" alt="${p.name}">
+  <h2>${p.name}</h2>
+  <p>📍 ${p.location} · ★ ${p.rating}</p>
+  <p>${p.description}</p>
+  <h3>$${p.price} / night</h3>
+  <p>Comfortable accommodation for your next adventure.</p>
+  <button class="primary" onclick="startBooking(${p.id})">Reserve this stay</button>
+ `;
+ document.getElementById("detailsModal").classList.add("open");
+}
+
+function openFilters(){
+ document.getElementById("filterModal").classList.add("open");
+}
+
+function applyFilters(){
+ const price=document.getElementById("maxPrice").value;
+ maximumPrice=price?Number(price):Infinity;
+ minimumRating=Number(document.getElementById("minRating").value);
+ closeModal("filterModal");
+ renderProperties();
+}
+
+function startBooking(id){
+ const p=properties.find(x=>x.id===id);
+ selectedProperty=p;
+ closeModal("detailsModal");
+
+ const today=new Date().toISOString().split("T")[0];
+ const start=document.getElementById("checkin").value;
+ const end=document.getElementById("checkout").value;
+ const guests=document.getElementById("guests").value||1;
+
+ document.getElementById("bookingContent").innerHTML=`
+  <h2>Complete your reservation</h2>
+  <p><strong>${p.name}</strong></p>
+  <p>${p.location}</p>
+  <label>Check-in</label>
+  <input type="date" id="bookStart" min="${today}" value="${start}">
+  <label>Check-out</label>
+  <input type="date" id="bookEnd" min="${today}" value="${end}">
+  <label>Number of guests</label>
+  <input type="number" id="bookGuests" min="1" max="16" value="${guests}">
+  <div id="bookingTotal"></div>
+  <button class="primary" onclick="confirmBooking(${p.id})">Confirm demo booking</button>
+  <p><small>Demo only. No payment will be collected.</small></p>
+ `;
+ document.getElementById("bookingModal").classList.add("open");
+ document.getElementById("bookStart").addEventListener("change",calculateTotal);
+ document.getElementById("bookEnd").addEventListener("change",calculateTotal);
+ calculateTotal();
+}
+
+function calculateTotal(){
+ const start=document.getElementById("bookStart").value;
+ const end=document.getElementById("bookEnd").value;
+ const output=document.getElementById("bookingTotal");
+
+ if(!start||!end||end<=start){
+  output.innerHTML="<p>Please select valid dates.</p>";
+  return;
+ }
+ const nights=Math.round((new Date(end)-new Date(start))/86400000);
+ output.innerHTML=`<p><strong>$${selectedProperty.price} × ${nights} nights = $${selectedProperty.price*nights}</strong></p>`;
+}
+
+function confirmBooking(id){
+ const start=document.getElementById("bookStart").value;
+ const end=document.getElementById("bookEnd").value;
+ const guests=Number(document.getElementById("bookGuests").value);
+ const today=new Date().toISOString().split("T")[0];
+
+ if(!start||!end||start<today||end<=start||guests<1||guests>16){
+  toast("Please enter valid booking details.");
+  return;
+ }
+
+ const nights=Math.round((new Date(end)-new Date(start))/86400000);
+ const booking={
+  id:Date.now(),
+  property:id,
+  name:selectedProperty.name,
+  checkin:start,
+  checkout:end,
+  guests:guests,
+  total:selectedProperty.price*nights
+ };
+
+ const bookings=JSON.parse(localStorage.getItem("stayfinderBookings")||"[]");
+ bookings.push(booking);
+ localStorage.setItem("stayfinderBookings",JSON.stringify(bookings));
+
+ document.getElementById("bookingContent").innerHTML=`
+  <div style="text-align:center;padding:20px 0">
+   <div style="font-size:55px">🎉</div>
+   <h2>Booking confirmed!</h2>
+   <p>Your demo reservation has been saved on this device.</p>
+   <p><strong>${booking.name}</strong></p>
+   <p>${booking.checkin} → ${booking.checkout}</p>
+   <p>${booking.guests} guests</p>
+   <h2>$${booking.total}</h2>
+   <button class="primary" onclick="closeModal('bookingModal')">Done</button>
+  </div>
+ `;
+}
+
+function closeModal(id){
+ document.getElementById(id).classList.remove("open");
+}
+
+function outsideClose(event,id){
+ if(event.target.id===id)closeModal(id);
+}
+
+renderProperties();
+</script>
+</body>
+</html>
